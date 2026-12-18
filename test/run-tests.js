@@ -512,15 +512,29 @@ test('Server online mode: seeds default wujinapi source, enforces PASSWORD auth,
     const unauth = await httpRequest(`${base}/api/state`);
     assert.strictEqual(unauth.status, 401);
 
-    // Authenticated state returns seeded default wujinapi source
+    // Authenticated state returns all 47 seeded preset sources (8 live + 39 VOD) with wujinapi active
     const authedState = await httpRequest(`${base}/api/state`, {
       headers: { Authorization: authHeader },
     });
     assert.strictEqual(authedState.status, 200);
     const st = authedState.json();
-    assert.strictEqual(st.sources.length, 1);
+    assert.strictEqual(st.sources.length, 47);
+    assert.strictEqual(st.sources.filter((s) => s.kind === 'live').length, 8);
+    assert.strictEqual(st.sources.filter((s) => s.kind === 'vod').length, 39);
     assert.strictEqual(st.sources[0].url, 'https://api.wujinapi.net/api.php/provide/vod');
     assert.strictEqual(st.activeSourceId, st.sources[0].id);
+    assert.strictEqual(st.seededPresetVersion, 1);
+
+    // Deleting a source stays deleted on subsequent state reads
+    const delOne = await httpRequest(`${base}/api/sources/${encodeURIComponent(st.sources[1].id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: authHeader },
+    });
+    assert.strictEqual(delOne.status, 200);
+    const afterDel = await httpRequest(`${base}/api/state`, {
+      headers: { Authorization: authHeader },
+    });
+    assert.strictEqual(afterDel.json().sources.length, 46);
 
     // Public-mode SSRF guard blocks 127.0.0.1 & 169.254.169.254
     const ssrfLoopback = await httpRequest(`${base}/api/proxy?url=${encodeURIComponent('http://127.0.0.1:80/test.m3u8')}`, {

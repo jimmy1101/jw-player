@@ -1,0 +1,339 @@
+[
+  {
+    "id": "live_ae91e2c3dfc8",
+    "name": "Guovin · 国内IPv4",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_8e4a82caff3e",
+    "name": "Guovin · 全量(含IPv6)",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_9f0a5e94d3d0",
+    "name": "suxuang · 国内IPv4",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://cdn.jsdelivr.net/gh/suxuang/myIPTV@main/ipv4.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_4d47e091ec5a",
+    "name": "YueChan · 港澳台海外",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_a71887942705",
+    "name": "aptv · 综合直播",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_ad782c4bc516",
+    "name": "IPTV-org · 中国大陆",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://iptv-org.github.io/iptv/countries/cn.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_73d348db6664",
+    "name": "fanmingming · IPv6专用",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://cdn.jsdelivr.net/gh/fanmingming/live@main/tv/m3u/ipv6.m3u",
+    "epgUrl": ""
+  },
+  {
+    "id": "live_7bdbce7b46e0",
+    "name": "zbds · IPv4备用(txt)",
+    "kind": "live",
+    "format": "m3u",
+    "url": "https://live.zbds.top/tv/iptv4.txt",
+    "epgUrl": ""
+  },
+  {
+    "id": "vod_6bd781f68909",
+    "name": "红牛资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://www.hongniuzy2.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_cd67b31a4d73",
+    "name": "红牛资源(hls)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8"
+  },
+  {
+    "id": "vod_e31446c01cc1",
+    "name": "极速资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://jszyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_475714e9b055",
+    "name": "虎牙资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://www.huyaapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_8ab970a23b6d",
+    "name": "无尽资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.wujinapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_0f065790cd71",
+    "name": "无尽资源(镜像)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.wujinapi.me/api.php/provide/vod"
+  },
+  {
+    "id": "vod_803681d14788",
+    "name": "最大资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "http://api.zuidapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_7f1030de4007",
+    "name": "最大资源(镜像)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "http://zuidazy.me/api.php/provide/vod"
+  },
+  {
+    "id": "vod_df9611cbac15",
+    "name": "豪华资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://hhzyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_fb3a7449b859",
+    "name": "光速资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.guangsuapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_5e2a82e08690",
+    "name": "光速资源(hls)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "http://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8"
+  },
+  {
+    "id": "vod_0e12bf123041",
+    "name": "金鹰点播",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json"
+  },
+  {
+    "id": "vod_bcfa3002680c",
+    "name": "金鹰资源(hls)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "http://jyzyapi.com/provide/vod/from/jinyingm3u8"
+  },
+  {
+    "id": "vod_10ecc325c7de",
+    "name": "茅台资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://caiji.maotaizy.cc/api.php/provide/vod"
+  },
+  {
+    "id": "vod_aedf2d1e4263",
+    "name": "猫眼资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.maoyanapi.top/api.php/provide/vod"
+  },
+  {
+    "id": "vod_94467cb5d1ba",
+    "name": "非凡资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.ffzyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_706bb284f398",
+    "name": "爱奇艺资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://iqiyizyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_6a2267f9b286",
+    "name": "魔都资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://www.mdzyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_9766cc1cff7e",
+    "name": "魔都资源(b)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://mdzyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_78b1a07a4709",
+    "name": "魔都资源(c)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://caiji.moduapi.cc/api.php/provide/vod"
+  },
+  {
+    "id": "vod_c3ae55ac9a74",
+    "name": "魔都动漫",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://caiji.moduapi.cc/api.php/provide/vod/from/mdm3u8"
+  },
+  {
+    "id": "vod_11dd9edb58df",
+    "name": "360资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://360zy.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_d6996b251c1a",
+    "name": "360资源(镜像)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://360zyzz.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_84854a556b81",
+    "name": "U酷影视",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.ukuapi88.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_38e1805f4044",
+    "name": "百度云资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.apibdzy.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_5f9f75685d72",
+    "name": "母鸡资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://mujiziyuan00.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_20f9dc23b633",
+    "name": "母鸡资源(镜像)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://mujiziyuan01.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_92b5e567faa1",
+    "name": "母鸡资源(主站)",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://mujiziyuan.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_2af76aff1d31",
+    "name": "牛牛资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.niuniuzy.me/api.php/provide/vod"
+  },
+  {
+    "id": "vod_13e7e468a7e8",
+    "name": "鸭鸭资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://cj.yayazy.net/api.php/provide/vod"
+  },
+  {
+    "id": "vod_dc3fba1b44e3",
+    "name": "闪电资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://sdzyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_acfdae31d2b9",
+    "name": "天涯资源",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://tyyszy.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_4fa9f09a2112",
+    "name": "天涯资源②",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://tyyszyapi.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_b71cd2c86797",
+    "name": "非凡资源②",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://ffzy5.tv/api.php/provide/vod"
+  },
+  {
+    "id": "vod_e196514c572a",
+    "name": "红牛资源③",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://www.hongniuzy3.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_ab2462c6c0cf",
+    "name": "金鹰点播②",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://jinyingzy.com/api.php/provide/vod"
+  },
+  {
+    "id": "vod_ddffc51118df",
+    "name": "金鹰点播③",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://jyzyapi.com/provide/vod"
+  },
+  {
+    "id": "vod_19bcb1ea837c",
+    "name": "无尽资源②",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.wujinapi.cc/api.php/provide/vod"
+  },
+  {
+    "id": "vod_0a402101b5bd",
+    "name": "无尽资源③",
+    "kind": "vod",
+    "format": "applecms",
+    "url": "https://api.wujinapi.net/api.php/provide/vod"
+  }
+]
