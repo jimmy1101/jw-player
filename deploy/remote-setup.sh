@@ -63,7 +63,7 @@ echo ">> [4/5] 更新 Nginx 反代配置..."
 if [ -n "${DEPLOY_DOMAIN}" ] && [ -n "${SSL_CERT_PATH}" ] && [ -n "${SSL_KEY_PATH}" ]; then
   cat > /etc/nginx/sites-available/jw-player <<EOF
 server {
-    listen ${HTTPS_PORT} ssl http2;
+    listen ${HTTPS_PORT} ssl;
     server_name ${DEPLOY_DOMAIN};
 
     ssl_certificate ${SSL_CERT_PATH};
@@ -92,5 +92,9 @@ systemctl reload nginx
 echo ">> [5/5] 部署完成! PM2 进程状态:"
 pm2 list
 if [ -n "${DEPLOY_DOMAIN}" ]; then
-  echo ">> 访问地址: https://${DEPLOY_DOMAIN}:${HTTPS_PORT}/"
+  if [ "${HTTPS_PORT}" = "443" ]; then
+    echo ">> 访问地址: https://${DEPLOY_DOMAIN}/"
+  else
+    echo ">> 访问地址: https://${DEPLOY_DOMAIN}:${HTTPS_PORT}/"
+  fi
 fi

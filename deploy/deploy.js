@@ -113,7 +113,8 @@ function main() {
     console.log('\n==============================================');
     console.log('  ✅ 部署完成！');
     if (cfg.domain) {
-      console.log(`  访问地址: https://${cfg.domain}:${cfg.httpsPort}/`);
+      const urlSuffix = cfg.httpsPort === '443' ? '' : `:${cfg.httpsPort}`;
+      console.log(`  访问地址: https://${cfg.domain}${urlSuffix}/`);
     }
     console.log('==============================================');
   } finally {
