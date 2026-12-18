@@ -1,8 +1,8 @@
 {
-  "name": "local-tv-player",
+  "name": "jw-player",
   "version": "1.0.0",
   "private": true,
-  "description": "本地单机全能播放源播放器：支持 M3U/TXT 直播源、苹果 CMS 点播源与 TVBox 订阅",
+  "description": "jw-player：支持 M3U/TXT 直播源、苹果 CMS 点播源、多源聚合搜片与 TVBox 订阅的轻量级播放器",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

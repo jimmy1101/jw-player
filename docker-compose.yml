@@ -1,7 +1,7 @@
 services:
-  tv-player:
+  jw-player:
     build: .
-    container_name: tv-player
+    container_name: jw-player
     restart: unless-stopped
     ports:
       - "8080:8080"

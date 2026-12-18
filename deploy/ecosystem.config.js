@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'tv-player',
+      name: 'jw-player',
       script: './server.js',
       env: {
         HOST: '127.0.0.1',

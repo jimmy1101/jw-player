@@ -624,7 +624,7 @@ function createAppServer(options = {}) {
 
       if (!checkBasicAuth(req, accessPassword)) {
         res.writeHead(401, {
-          'WWW-Authenticate': 'Basic realm="LibrePlayer"',
+          'WWW-Authenticate': 'Basic realm="jw-player"',
           'Content-Type': 'application/json; charset=utf-8',
         });
         res.end(JSON.stringify({ error: '需要输入访问密码' }));
@@ -862,7 +862,7 @@ if (require.main === module) {
     const displayHost = host === '0.0.0.0' ? 'localhost' : host;
     console.log('');
     console.log('==============================================');
-    console.log('  本地全能源播放器已启动');
+    console.log('  jw-player 已启动');
     console.log(`  本机访问: http://${displayHost}:${addr.port}`);
     if (host === '0.0.0.0') {
       console.log(`  局域网模式已开启 (PORT=${addr.port})`);
