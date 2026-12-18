@@ -1,0 +1,10 @@
+{
+  "host": "YOUR_SERVER_IP",
+  "user": "ubuntu",
+  "port": 22,
+  "auth": "password",
+  "domain": "tv.example.com",
+  "sslCertName": "tv.example.com",
+  "httpsPort": 9443,
+  "appPort": 8082
+}

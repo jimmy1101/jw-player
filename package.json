@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/run-tests.js"
+    "test": "node test/run-tests.js",
+    "deploy": "node deploy/deploy.js"
   },
   "engines": {
     "node": ">=16.0.0"

@@ -43,7 +43,20 @@
 
 ## 线上部署
 
-### 方式一：PM2 + Nginx（推荐 Linux 服务器）
+### 方式一：本地一键打包上传部署（推荐）
+
+直接运行项目自带的一键部署脚本（双击 [deploy.bat](deploy.bat) 或执行 `npm run deploy`），会自动完成：测试校验 → 打包源码 → `scp` 上传到服务器 `/tmp/` → 远程解压并重启 PM2 与 Nginx：
+
+1. 先复制 [deploy/deploy.local.example.json](deploy/deploy.local.example.json) 为 `deploy/deploy.local.json` 并填入您的服务器 IP、用户名与域名（该文件已在 `.gitignore` 中忽略，不会推送到 GitHub）。
+2. 运行：
+
+```bash
+npm run deploy
+```
+
+也可直接通过环境变量覆盖：`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOMAIN`、`DEPLOY_AUTH=auto|password`。
+
+### 方式二：服务器手工 PM2 + Nginx
 
 ```bash
 git clone https://github.com/jimmy1101/jw-player.git
@@ -54,7 +67,7 @@ pm2 save
 
 Nginx 反向代理参考 [deploy/nginx-tv.conf](deploy/nginx-tv.conf)（已关闭流式代理缓冲 `proxy_buffering off;`）。
 
-### 方式二：Docker Compose
+### 方式三：Docker Compose
 
 ```bash
 git clone https://github.com/jimmy1101/jw-player.git
