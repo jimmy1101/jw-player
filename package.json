@@ -1,0 +1,14 @@
+{
+  "name": "local-tv-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地单机全能播放源播放器：支持 M3U/TXT 直播源、苹果 CMS 点播源与 TVBox 订阅",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run-tests.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

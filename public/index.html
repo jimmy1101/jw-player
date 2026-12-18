@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LibrePlayer · 本地播放源播放器</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Quick Source Loader -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">▶</span>
+        <div>
+          <div class="brand-title">LibrePlayer</div>
+          <div class="brand-sub">单机全能源播放器</div>
+        </div>
+      </div>
+
+      <form id="quickLoadForm" class="quick-load-form">
+        <input
+          id="sourceUrlInput"
+          type="text"
+          class="source-input"
+          placeholder="输入任意播放源地址（M3U / TXT 直播源、苹果 CMS 接口、TVBox 配置或视频流 URL）"
+          autocomplete="off"
+        />
+        <button id="loadBtn" type="submit" class="btn btn-primary">加载并播放</button>
+      </form>
+
+      <div class="topbar-actions">
+        <button id="openImportBtn" type="button" class="btn btn-ghost">导入/粘贴</button>
+        <button id="openSourcesBtn" type="button" class="btn btn-ghost">
+          源管理 <span id="sourceCountBadge" class="badge">0</span>
+        </button>
+        <button id="openSettingsBtn" type="button" class="btn btn-ghost">设置</button>
+      </div>
+    </header>
+
+    <!-- Status Toast -->
+    <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Video Theater -->
+      <section class="theater-col">
+        <div class="player-frame">
+          <video id="videoPlayer" controls playsinline preload="auto"></video>
+
+          <div id="playerPlaceholder" class="player-overlay">
+            <div class="overlay-card">
+              <div class="overlay-title">设置一个播放源即可观看节目</div>
+              <p class="overlay-desc">
+                在上方输入 M3U / TXT 直播源、苹果 CMS 点播接口、TVBox 订阅链接或直连视频流地址，点击「加载并播放」即可自动识别并播放。
+              </p>
+              <div class="overlay-actions">
+                <button id="overlayImportBtn" type="button" class="btn btn-primary">导入本地源 / 粘贴文本</button>
+                <button id="overlayGuideBtn" type="button" class="btn btn-ghost">查看支持格式</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="playerErrorOverlay" class="player-overlay hidden">
+            <div class="overlay-card error-card">
+              <div id="playerErrorTitle" class="overlay-title">播放受阻</div>
+              <p id="playerErrorText" class="overlay-desc"></p>
+              <div class="overlay-actions">
+                <button id="retryProxyBtn" type="button" class="btn btn-primary">切换代理重试</button>
+                <button id="retryNextRouteBtn" type="button" class="btn btn-ghost hidden">切换备用线路</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Now Playing Bar -->
+        <div class="now-playing-bar">
+          <div class="now-playing-meta">
+            <div class="now-playing-heading">
+              <span id="playingKindBadge" class="kind-pill">未播放</span>
+              <h1 id="playingTitle" class="playing-title">等待选择节目</h1>
+            </div>
+            <div id="playingSubtitle" class="playing-subtitle">请先在上方设置播放源</div>
+          </div>
+
+          <div class="now-playing-controls">
+            <div id="routeSwitcher" class="route-switcher hidden"></div>
+
+            <div class="control-group">
+              <button id="prevItemBtn" type="button" class="btn btn-sm btn-ghost" disabled>上一节目</button>
+              <button id="nextItemBtn" type="button" class="btn btn-sm btn-ghost" disabled>下一节目</button>
+
+              <select id="qualitySelect" class="select-sm" title="画质清晰度" disabled>
+                <option value="-1">画质: 自动</option>
+              </select>
+
+              <select id="speedSelect" class="select-sm" title="播放倍速">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+                <option value="3">3.0x</option>
+              </select>
+
+              <button id="toggleTransportBtn" type="button" class="btn btn-sm btn-ghost" title="在直连和本地代理间切换">
+                模式: 智能
+              </button>
+              <button id="favoriteCurrentBtn" type="button" class="btn btn-sm btn-ghost hidden">☆ 收藏</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Program Navigator -->
+      <aside class="program-col">
+        <div class="panel-header">
+          <div class="active-source-info">
+            <span class="label">当前源:</span>
+            <strong id="activeSourceName">未配置</strong>
+            <span id="activeSourceType" class="kind-pill muted hidden"></span>
+          </div>
+          <div class="panel-header-actions">
+            <button id="quickLiveBtn" type="button" class="btn btn-xs btn-ghost hidden">📺 直播</button>
+            <button id="quickVodBtn" type="button" class="btn btn-xs btn-ghost hidden">🎬 电影点播</button>
+            <button id="refreshSourceBtn" type="button" class="btn btn-xs btn-ghost hidden">刷新</button>
+            <button id="tabHistoryBtn" type="button" class="btn btn-xs btn-ghost">历史</button>
+            <button id="tabFavBtn" type="button" class="btn btn-xs btn-ghost">收藏</button>
+          </div>
+        </div>
+
+        <!-- Empty View -->
+        <div id="emptyPanel" class="panel-body empty-panel">
+          <div class="capability-grid">
+            <div class="cap-item">
+              <div class="cap-title">📺 直播源 (M3U / TXT)</div>
+              <div class="cap-desc">自动解析分组、图标与 XMLTV 节目单，支持多线路备份与频道搜索</div>
+            </div>
+            <div class="cap-item">
+              <div class="cap-title">🎬 点播源 (苹果 CMS)</div>
+              <div class="cap-desc">自动拉取分类、海报、片名搜索与全集选集，支持断点续播</div>
+            </div>
+            <div class="cap-item">
+              <div class="cap-title">📦 订阅配置 (TVBox / JSON)</div>
+              <div class="cap-desc">自动提取可用点播与直播接口，一次性导入即可切换观看</div>
+            </div>
+            <div class="cap-item">
+              <div class="cap-title">🛡️ 内置代理防跨域</div>
+              <div class="cap-desc">支持 HLS 切片重写与 Range 拖拽，绕过大部分浏览器 CORS 限制</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Channel View -->
+        <div id="livePanel" class="panel-body hidden">
+          <div class="filter-row">
+            <input id="channelSearchInput" type="text" class="input-sm" placeholder="搜索频道名称..." />
+          </div>
+          <div id="liveGroupTabs" class="group-tabs"></div>
+          <div id="channelList" class="channel-list"></div>
+        </div>
+
+        <!-- VOD Catalog & Episode View -->
+        <div id="vodPanel" class="panel-body hidden">
+          <form id="vodSearchForm" class="filter-row">
+            <input id="vodSearchInput" type="text" class="input-sm" placeholder="搜索电影、剧集、动漫..." />
+            <select id="vodSearchScope" class="select-sm" title="搜索范围">
+              <option value="all">搜全部源</option>
+              <option value="current">仅当前源</option>
+            </select>
+            <button id="vodSearchBtn" type="submit" class="btn btn-sm btn-primary">搜索</button>
+          </form>
+          <div id="vodCategoryTabs" class="group-tabs"></div>
+
+          <!-- Detail / Episode Drawer View inside VOD panel -->
+          <div id="vodDetailView" class="vod-detail hidden">
+            <div class="vod-detail-top">
+              <button id="backToCatalogBtn" type="button" class="btn btn-xs btn-ghost">← 返回列表</button>
+              <span id="vodDetailTitle" class="vod-detail-title"></span>
+            </div>
+            <div id="vodDetailMeta" class="vod-detail-meta"></div>
+            <div id="vodSourceVariants" class="group-tabs hidden"></div>
+            <div id="vodRouteTabs" class="group-tabs"></div>
+            <div id="vodEpisodeGrid" class="episode-grid"></div>
+          </div>
+
+          <!-- Catalog Grid -->
+          <div id="vodCatalogView" class="vod-catalog-wrap">
+            <div id="vodGrid" class="vod-grid"></div>
+            <div class="pagination">
+              <button id="vodPrevPageBtn" type="button" class="btn btn-xs btn-ghost">上一页</button>
+              <span id="vodPageInfo" class="page-info">第 1 页</span>
+              <button id="vodNextPageBtn" type="button" class="btn btn-xs btn-ghost">下一页</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- History / Favorites View -->
+        <div id="collectionPanel" class="panel-body hidden">
+          <div class="collection-header">
+            <strong id="collectionTitle">观看历史</strong>
+            <div class="collection-actions">
+              <button id="clearHistoryBtn" type="button" class="btn btn-xs btn-ghost hidden">清空历史</button>
+              <button id="backFromCollectionBtn" type="button" class="btn btn-xs btn-ghost">返回节目单</button>
+            </div>
+          </div>
+          <div id="collectionList" class="channel-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal: Import File / Paste Content -->
+  <div id="importModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>导入本地文件或粘贴源内容</h2>
+        <button type="button" class="modal-close" data-close="importModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>源名称（可选）</label>
+          <input id="importNameInput" type="text" class="input-full" placeholder="例如：我家 IPTV / 备用采集站" />
+        </div>
+        <div class="field">
+          <label>选择本地 `.m3u` / `.m3u8` / `.txt` / `.json` 文件</label>
+          <input id="importFileInput" type="file" accept=".m3u,.m3u8,.txt,.json,.xml" />
+        </div>
+        <div class="field">
+          <label>或直接粘贴内容（M3U / TXT 频道列表 / TVBox JSON）</label>
+          <textarea
+            id="importRawTextarea"
+            rows="7"
+            class="textarea-full"
+            placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;央视&quot;,CCTV1&#10;http://example.com/cctv1.m3u8"
+          ></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close="importModal">取消</button>
+        <button id="submitImportBtn" type="button" class="btn btn-primary">解析并加载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Saved Sources Manager -->
+  <div id="sourcesModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>已保存的播放源</h2>
+        <button type="button" class="modal-close" data-close="sourcesModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="filter-row">
+          <input id="savedSourcesSearch" type="text" class="input-sm" placeholder="搜索源名称..." />
+        </div>
+        <div id="savedSourcesFilter" class="group-tabs"></div>
+        <div id="savedSourcesList" class="saved-sources-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>播放器与代理设置</h2>
+        <button type="button" class="modal-close" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>视频流传输模式</label>
+          <select id="settingsProxyMode" class="input-full">
+            <option value="auto">智能模式（优先直连，失败自动切换本地代理）</option>
+            <option value="always">始终走本地代理（适合防盗链/CORS 较严的源）</option>
+            <option value="direct">仅直连（不经过本地服务器转发）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>服务端出网代理（可选，如本机代理端口）</label>
+          <input
+            id="settingsOutboundProxy"
+            type="text"
+            class="input-full"
+            placeholder="例如：http://127.0.0.1:7897（留空则直接连接）"
+          />
+          <small class="hint">仅当源站本身需要代理才能访问时填写。</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close="settingsModal">取消</button>
+        <button id="saveSettingsBtn" type="button" class="btn btn-primary">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Format Guide -->
+  <div id="guideModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>支持的播放源格式说明</h2>
+        <button type="button" class="modal-close" data-close="guideModal">✕</button>
+      </div>
+      <div class="modal-body guide-body">
+        <p>只需把以下任意一种链接填入顶部输入框即可自动识别：</p>
+        <ul>
+          <li><strong>M3U / M3U8 直播列表</strong>：包含 <code>#EXTM3U</code> / <code>#EXTINF</code> 频道列表的 URL 或本地文件。</li>
+          <li><strong>TXT 频道列表</strong>：形如 <code>央视频道,#genre#</code> 与 <code>CCTV1,http://.../index.m3u8</code> 的文本。</li>
+          <li><strong>苹果 CMS 点播采集接口</strong>：形如 <code>https://example.com/api.php/provide/vod</code>（支持 JSON / XML）。</li>
+          <li><strong>TVBox 单仓配置 / SourceList JSON</strong>：自动解析其中的直播与苹果 CMS 点播接口。</li>
+          <li><strong>直连流地址</strong>：单个 <code>.m3u8</code>、<code>.mp4</code>、<code>.flv</code> 视频地址直接播放。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/hls.min.js"></script>
+  <script src="/vendor/mpegts.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

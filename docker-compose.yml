@@ -1,0 +1,17 @@
+services:
+  tv-player:
+    build: .
+    container_name: tv-player
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+      - PUBLIC_MODE=1
+      - DEFAULT_SOURCE_URL=https://api.wujinapi.net/api.php/provide/vod
+      - DEFAULT_SOURCE_NAME=无尽资源
+      # 可选：上线建议开启访问密码，防止陌生人滥用代理流量
+      # - PASSWORD=change-me
