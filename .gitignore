@@ -1,3 +1,4 @@
 data/
 *.log
 deploy/deploy.local.json
+deploy/certs/

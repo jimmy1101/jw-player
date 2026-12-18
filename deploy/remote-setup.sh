@@ -18,6 +18,36 @@ echo ">> [1/5] 解压项目到 ${APP_DIR}..."
 mkdir -p "${APP_DIR}" "${APP_DIR}/data"
 tar -xzf "${SRC_TAR}" -C "${APP_DIR}"
 rm -f "${SRC_TAR}"
+
+SSL_CERT_PATH=""
+SSL_KEY_PATH=""
+if [ -n "${DEPLOY_DOMAIN}" ] && [ -d "${APP_DIR}/deploy/certs" ]; then
+  CERT_SRC=$(find "${APP_DIR}/deploy/certs" -maxdepth 1 -type f \( -iname "*.pem" -o -iname "*.crt" \) ! -iname "*key*" | head -n 1 || true)
+  KEY_SRC=$(find "${APP_DIR}/deploy/certs" -maxdepth 1 -type f \( -iname "*.key" -o -iname "*key*.pem" \) | head -n 1 || true)
+  if [ -n "${CERT_SRC}" ] && [ -n "${KEY_SRC}" ]; then
+    SSL_DIR="/etc/nginx/ssl/${DEPLOY_DOMAIN}"
+    mkdir -p "${SSL_DIR}"
+    mv "${CERT_SRC}" "${SSL_DIR}/fullchain.pem"
+    mv "${KEY_SRC}" "${SSL_DIR}/privkey.key"
+    chmod 644 "${SSL_DIR}/fullchain.pem"
+    chmod 600 "${SSL_DIR}/privkey.key"
+    SSL_CERT_PATH="${SSL_DIR}/fullchain.pem"
+    SSL_KEY_PATH="${SSL_DIR}/privkey.key"
+    echo "   已安装自定义 SSL 证书到 ${SSL_DIR}/"
+  fi
+  rm -rf "${APP_DIR}/deploy/certs"
+fi
+
+if [ -z "${SSL_CERT_PATH}" ] && [ -n "${DEPLOY_DOMAIN}" ]; then
+  if [ -f "/etc/nginx/ssl/${DEPLOY_DOMAIN}/fullchain.pem" ] && [ -f "/etc/nginx/ssl/${DEPLOY_DOMAIN}/privkey.key" ]; then
+    SSL_CERT_PATH="/etc/nginx/ssl/${DEPLOY_DOMAIN}/fullchain.pem"
+    SSL_KEY_PATH="/etc/nginx/ssl/${DEPLOY_DOMAIN}/privkey.key"
+  elif [ -n "${SSL_CERT_NAME}" ] && [ -f "/etc/letsencrypt/live/${SSL_CERT_NAME}/fullchain.pem" ]; then
+    SSL_CERT_PATH="/etc/letsencrypt/live/${SSL_CERT_NAME}/fullchain.pem"
+    SSL_KEY_PATH="/etc/letsencrypt/live/${SSL_CERT_NAME}/privkey.pem"
+  fi
+fi
+
 chown -R "${APP_USER}:${APP_USER}" "${APP_DIR}"
 
 echo ">> [2/5] 检查端口占用..."
@@ -30,14 +60,14 @@ PORT="${APP_PORT}" pm2 start deploy/ecosystem.config.js --update-env
 pm2 save
 
 echo ">> [4/5] 更新 Nginx 反代配置..."
-if [ -n "${DEPLOY_DOMAIN}" ] && [ -n "${SSL_CERT_NAME}" ]; then
+if [ -n "${DEPLOY_DOMAIN}" ] && [ -n "${SSL_CERT_PATH}" ] && [ -n "${SSL_KEY_PATH}" ]; then
   cat > /etc/nginx/sites-available/jw-player <<EOF
 server {
     listen ${HTTPS_PORT} ssl http2;
     server_name ${DEPLOY_DOMAIN};
 
-    ssl_certificate /etc/letsencrypt/live/${SSL_CERT_NAME}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${SSL_CERT_NAME}/privkey.pem;
+    ssl_certificate ${SSL_CERT_PATH};
+    ssl_certificate_key ${SSL_KEY_PATH};
 
     location / {
         proxy_pass http://127.0.0.1:${APP_PORT};
