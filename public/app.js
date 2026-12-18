@@ -117,8 +117,14 @@
   }
 
   function setImgWithFallback(imgEl, origUrl) {
-    imgEl.src = origUrl;
-    imgEl.dataset.retried = '0';
+    const isHttpsPage = window.location.protocol === 'https:';
+    if (isHttpsPage && /^http:\/\//i.test(origUrl)) {
+      imgEl.src = `/api/proxy?url=${encodeURIComponent(origUrl)}`;
+      imgEl.dataset.retried = '1';
+    } else {
+      imgEl.src = origUrl;
+      imgEl.dataset.retried = '0';
+    }
     imgEl.addEventListener('error', () => {
       if (imgEl.dataset.retried === '0' && /^https?:\/\//i.test(origUrl)) {
         imgEl.dataset.retried = '1';
@@ -158,9 +164,10 @@
     return url;
   }
 
-  function shouldStartWithProxy(headers = {}) {
+  function shouldStartWithProxy(headers = {}, rawUrl = '') {
     if (state.settings.proxyMode === 'always') return true;
     if (state.settings.proxyMode === 'direct') return false;
+    if (window.location.protocol === 'https:' && /^http:\/\//i.test(rawUrl || '')) return true;
     return Boolean(headers && (headers['user-agent'] || headers.referer));
   }
 
@@ -209,7 +216,7 @@
           onClick: () => {
             state.playback.routeIndex = idx;
             state.playback.proxyRetried = false;
-            startPlaybackAttempt(shouldStartWithProxy(u.headers));
+            startPlaybackAttempt(shouldStartWithProxy(u.headers, u.url));
           },
         },
         label
@@ -460,7 +467,7 @@
     renderChannelList();
     recordHistoryEntry(0, 0);
     const chosen = state.playback.urls[routeIndex];
-    startPlaybackAttempt(shouldStartWithProxy(chosen.headers));
+    startPlaybackAttempt(shouldStartWithProxy(chosen.headers, chosen.url));
   }
 
   function playVodEpisode(item, routeIdx, epIdx, resumeTime = 0) {
@@ -503,7 +510,7 @@
 
     renderVodDetail();
     recordHistoryEntry(resumeTime, 0);
-    startPlaybackAttempt(shouldStartWithProxy());
+    startPlaybackAttempt(shouldStartWithProxy({}, ep.url));
   }
 
   function playDirectStream(payload) {
@@ -526,7 +533,7 @@
     $('playingSubtitle').textContent = payload.url;
 
     recordHistoryEntry(0, 0);
-    startPlaybackAttempt(shouldStartWithProxy());
+    startPlaybackAttempt(shouldStartWithProxy({}, payload.url));
   }
 
   async function recordHistoryEntry(currentTime = 0, duration = 0) {
@@ -1565,7 +1572,7 @@
       state.playback.routeIndex = (state.playback.routeIndex + 1) % state.playback.urls.length;
       state.playback.proxyRetried = false;
       const next = state.playback.urls[state.playback.routeIndex];
-      startPlaybackAttempt(shouldStartWithProxy(next.headers));
+      startPlaybackAttempt(shouldStartWithProxy(next.headers, next.url));
     });
 
     $('favoriteCurrentBtn').addEventListener('click', async () => {
